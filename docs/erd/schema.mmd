@@ -1,0 +1,29 @@
+erDiagram
+    machines {
+        serial      id                  PK
+        varchar100  name                "NOT NULL"
+        text        mac_address         "NOT NULL UNIQUE"
+        text        broadcast_address   "NOT NULL DEFAULT 255.255.255.255"
+        smallint    wol_port            "NOT NULL DEFAULT 9"
+        text        description
+        timestamptz created_at          "DEFAULT NOW()"
+        timestamptz updated_at          "DEFAULT NOW()"
+    }
+
+    check_hosts {
+        serial      id          PK
+        integer     machine_id  FK "NOT NULL UNIQUE"
+        text        host        "NOT NULL (IP or hostname, ICMP ping)"
+        timestamptz created_at  "DEFAULT NOW()"
+    }
+
+    wake_histories {
+        bigserial   id              PK
+        integer     machine_id      FK
+        timestamptz triggered_at    "DEFAULT NOW()"
+        boolean     success         "NOT NULL DEFAULT TRUE"
+        text        note
+    }
+
+    machines ||--o| check_hosts    : "has"
+    machines ||--o{ wake_histories : "has"

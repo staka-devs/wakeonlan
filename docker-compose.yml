@@ -1,0 +1,47 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-wakeonlan}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-wakeonlan}
+      POSTGRES_DB: ${POSTGRES_DB:-wakeonlan}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-wakeonlan} -d ${POSTGRES_DB:-wakeonlan}" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    network_mode: host # ホストのネットワーク(Tailscale等)にアクセスするため
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-wakeonlan}:${POSTGRES_PASSWORD:-wakeonlan}@127.0.0.1:5433/${POSTGRES_DB:-wakeonlan}
+      BIND_ADDR: 0.0.0.0:8081
+    depends_on:
+      db:
+        condition: service_healthy
+    cap_add:
+      - NET_RAW # ICMP ping に必要
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8081}
+    restart: unless-stopped
+    ports:
+      - "8082:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
