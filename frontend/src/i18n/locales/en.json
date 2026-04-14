@@ -1,0 +1,80 @@
+{
+	"nav": {
+		"machines": "Machines",
+		"history": "History"
+	},
+	"header": {
+		"title": "Wake on LAN",
+		"changeTheme": "Toggle theme",
+		"changeLanguage": "Change language"
+	},
+	"machines": {
+		"title": "Machine Management",
+		"addButton": "Add Machine",
+		"loading": "Loading...",
+		"empty": "No machines registered",
+		"view": {
+			"table": "Table",
+			"card": "Card"
+		},
+		"col": {
+			"name": "Name",
+			"mac": "MAC Address",
+			"broadcast": "Broadcast",
+			"status": "Status",
+			"actions": "Actions"
+		},
+		"status": {
+			"online": "Online",
+			"offline": "Offline",
+			"check": "Check"
+		},
+		"wakeSuccess": "WoL packet sent",
+		"wakeFailed": "Send failed: {{message}}",
+		"wakeError": "Send error",
+		"deleteConfirm": "Delete \"{{name}}\"?",
+		"deleteSuccess": "Machine deleted",
+		"deleteError": "Delete error",
+		"wakeButton": "Wake"
+	},
+	"dialog": {
+		"titleAdd": "Add Machine",
+		"titleEdit": "Edit Machine",
+		"field": {
+			"name": "Name *",
+			"mac": "MAC Address *",
+			"broadcast": "Broadcast",
+			"port": "Port (WoL)",
+			"checkHost": "Check Host (ICMP ping)",
+			"description": "Description"
+		},
+		"placeholder": {
+			"mac": "AA:BB:CC:DD:EE:FF",
+			"checkHost": "Optional (IP or hostname)"
+		},
+		"button": {
+			"cancel": "Cancel",
+			"saving": "Saving...",
+			"add": "Add",
+			"update": "Update"
+		},
+		"addSuccess": "Machine added",
+		"addError": "Failed to add machine",
+		"updateSuccess": "Machine updated",
+		"updateError": "Failed to update machine"
+	},
+	"history": {
+		"title": "Wake History",
+		"loading": "Loading...",
+		"empty": "No history found",
+		"col": {
+			"datetime": "Date/Time",
+			"machine": "Machine",
+			"result": "Result"
+		},
+		"result": {
+			"success": "Success",
+			"failed": "Failed"
+		}
+	}
+}

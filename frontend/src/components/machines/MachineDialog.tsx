@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -22,6 +23,7 @@ interface Props {
 }
 
 export function MachineDialog({ open, onOpenChange, machine, onSaved }: Props) {
+	const { t } = useTranslation()
 	const isEdit = !!machine
 	const [form, setForm] = useState({
 		name: '',
@@ -57,22 +59,22 @@ export function MachineDialog({ open, onOpenChange, machine, onSaved }: Props) {
 	const createMutation = useMutation({
 		mutationFn: machinesApi.create,
 		onSuccess: () => {
-			toast.success('マシンを追加しました')
+			toast.success(t('dialog.addSuccess'))
 			onSaved()
 			onOpenChange(false)
 		},
-		onError: () => toast.error('追加に失敗しました'),
+		onError: () => toast.error(t('dialog.addError')),
 	})
 
 	const updateMutation = useMutation({
 		mutationFn: ({ id, req }: { id: number; req: Parameters<typeof machinesApi.update>[1] }) =>
 			machinesApi.update(id, req),
 		onSuccess: () => {
-			toast.success('マシンを更新しました')
+			toast.success(t('dialog.updateSuccess'))
 			onSaved()
 			onOpenChange(false)
 		},
-		onError: () => toast.error('更新に失敗しました'),
+		onError: () => toast.error(t('dialog.updateError')),
 	})
 
 	const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -93,35 +95,35 @@ export function MachineDialog({ open, onOpenChange, machine, onSaved }: Props) {
 		}
 	}
 
-	const pending = createMutation.isPending || updateMutation.isPending
+	const pending = createMutation.isLoading || updateMutation.isLoading
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent className="sm:max-w-md">
 				<DialogHeader>
-					<DialogTitle>{isEdit ? 'マシン編集' : 'マシン追加'}</DialogTitle>
+					<DialogTitle>{isEdit ? t('dialog.titleEdit') : t('dialog.titleAdd')}</DialogTitle>
 				</DialogHeader>
 				<form onSubmit={handleSubmit} className="space-y-3">
-					<Field label="名前 *" id="name">
+					<Field label={t('dialog.field.name')} id="name">
 						<Input id="name" value={form.name} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, name: e.target.value })} required />
 					</Field>
-					<Field label="MAC アドレス *" id="mac">
+					<Field label={t('dialog.field.mac')} id="mac">
 						<Input
 							id="mac"
 							value={form.mac_address}
 							onChange={(e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, mac_address: e.target.value })}
-							placeholder="AA:BB:CC:DD:EE:FF"
+							placeholder={t('dialog.placeholder.mac')}
 							required
 						/>
 					</Field>
-					<Field label="ブロードキャスト" id="bcast">
+					<Field label={t('dialog.field.broadcast')} id="bcast">
 						<Input
 							id="bcast"
 							value={form.broadcast_address}
 							onChange={(e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, broadcast_address: e.target.value })}
 						/>
 					</Field>
-					<Field label="ポート (WoL)" id="wol_port">
+					<Field label={t('dialog.field.port')} id="wol_port">
 						<Input
 							id="wol_port"
 							type="number"
@@ -129,15 +131,15 @@ export function MachineDialog({ open, onOpenChange, machine, onSaved }: Props) {
 							onChange={(e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, wol_port: Number(e.target.value) })}
 						/>
 					</Field>
-					<Field label="確認ホスト (ICMP ping)" id="check_host">
+					<Field label={t('dialog.field.checkHost')} id="check_host">
 						<Input
 							id="check_host"
 							value={form.check_host}
 							onChange={(e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, check_host: e.target.value })}
-							placeholder="省略可 (IP またはホスト名)"
+							placeholder={t('dialog.placeholder.checkHost')}
 						/>
 					</Field>
-					<Field label="説明" id="desc">
+					<Field label={t('dialog.field.description')} id="desc">
 						<Input
 							id="desc"
 							value={form.description}
@@ -146,10 +148,10 @@ export function MachineDialog({ open, onOpenChange, machine, onSaved }: Props) {
 					</Field>
 					<DialogFooter>
 						<Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-							キャンセル
+							{t('dialog.button.cancel')}
 						</Button>
 						<Button type="submit" disabled={pending}>
-							{pending ? '保存中...' : isEdit ? '更新' : '追加'}
+							{pending ? t('dialog.button.saving') : isEdit ? t('dialog.button.update') : t('dialog.button.add')}
 						</Button>
 					</DialogFooter>
 				</form>

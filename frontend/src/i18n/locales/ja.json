@@ -1,0 +1,80 @@
+{
+	"nav": {
+		"machines": "マシン",
+		"history": "履歴"
+	},
+	"header": {
+		"title": "Wake on LAN",
+		"changeTheme": "テーマ切替",
+		"changeLanguage": "言語切替"
+	},
+	"machines": {
+		"title": "マシン管理",
+		"addButton": "マシン追加",
+		"loading": "読み込み中...",
+		"empty": "マシンが登録されていません",
+		"view": {
+			"table": "表",
+			"card": "カード"
+		},
+		"col": {
+			"name": "名前",
+			"mac": "MAC アドレス",
+			"broadcast": "ブロードキャスト",
+			"status": "ステータス",
+			"actions": "操作"
+		},
+		"status": {
+			"online": "オンライン",
+			"offline": "オフライン",
+			"check": "確認"
+		},
+		"wakeSuccess": "WoL パケットを送信しました",
+		"wakeFailed": "送信失敗: {{message}}",
+		"wakeError": "送信エラー",
+		"deleteConfirm": "「{{name}}」を削除しますか？",
+		"deleteSuccess": "マシンを削除しました",
+		"deleteError": "削除エラー",
+		"wakeButton": "Wake"
+	},
+	"dialog": {
+		"titleAdd": "マシン追加",
+		"titleEdit": "マシン編集",
+		"field": {
+			"name": "名前 *",
+			"mac": "MAC アドレス *",
+			"broadcast": "ブロードキャスト",
+			"port": "ポート (WoL)",
+			"checkHost": "確認ホスト (ICMP ping)",
+			"description": "説明"
+		},
+		"placeholder": {
+			"mac": "AA:BB:CC:DD:EE:FF",
+			"checkHost": "省略可 (IP またはホスト名)"
+		},
+		"button": {
+			"cancel": "キャンセル",
+			"saving": "保存中...",
+			"add": "追加",
+			"update": "更新"
+		},
+		"addSuccess": "マシンを追加しました",
+		"addError": "追加に失敗しました",
+		"updateSuccess": "マシンを更新しました",
+		"updateError": "更新に失敗しました"
+	},
+	"history": {
+		"title": "実行履歴",
+		"loading": "読み込み中...",
+		"empty": "履歴がありません",
+		"col": {
+			"datetime": "日時",
+			"machine": "マシン",
+			"result": "結果"
+		},
+		"result": {
+			"success": "成功",
+			"failed": "失敗"
+		}
+	}
+}

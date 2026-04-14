@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, useEffect } from 'react'
 import { toast } from 'sonner'
 import { Zap, Wifi, WifiOff, Plus, Pencil, Trash2 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -18,6 +19,7 @@ import { MachineDialog } from '@/components/machines/MachineDialog'
 
 export function MachinesPage() {
 	const qc = useQueryClient()
+	const { t } = useTranslation()
 	const [dialogOpen, setDialogOpen] = useState(false)
 	const [editing, setEditing] = useState<Machine | null>(null)
 
@@ -30,26 +32,26 @@ export function MachinesPage() {
 		mutationFn: (id: number) => machinesApi.wake(id),
 		onSuccess: (res) => {
 			if (res.success) {
-				toast.success('WoL パケットを送信しました')
+				toast.success(t('machines.wakeSuccess'))
 			} else {
-				toast.error(`送信失敗: ${res.message}`)
+				toast.error(t('machines.wakeFailed', { message: res.message }))
 			}
 			qc.invalidateQueries({ queryKey: ['history'] })
 		},
-		onError: () => toast.error('送信エラー'),
+		onError: () => toast.error(t('machines.wakeError')),
 	})
 
 	const deleteMutation = useMutation({
 		mutationFn: (id: number) => machinesApi.delete(id),
 		onSuccess: () => {
-			toast.success('マシンを削除しました')
+			toast.success(t('machines.deleteSuccess'))
 			qc.invalidateQueries({ queryKey: ['machines'] })
 		},
-		onError: () => toast.error('削除エラー'),
+		onError: () => toast.error(t('machines.deleteError')),
 	})
 
 	const handleDelete = (machine: Machine) => {
-		if (!confirm(`「${machine.name}」を削除しますか？`)) return
+		if (!confirm(t('machines.deleteConfirm', { name: machine.name }))) return
 		deleteMutation.mutate(machine.id)
 	}
 
@@ -78,12 +80,12 @@ export function MachinesPage() {
 		}
 	}, [view])
 
-	if (isLoading) return <div className="p-8">読み込み中...</div>
+	if (isLoading) return <div className="p-8">{t('machines.loading')}</div>
 
 	return (
 		<div className="space-y-4">
 			<div className="flex items-center justify-between">
-				<h1 className="text-2xl font-bold">マシン管理</h1>
+				<h1 className="text-2xl font-bold">{t('machines.title')}</h1>
 				<div className="flex items-center gap-2">
 					<div className="flex items-center gap-1 rounded-md bg-muted/5 p-1">
 						<Button
@@ -91,14 +93,14 @@ export function MachinesPage() {
 							variant={view === 'table' ? 'secondary' : 'ghost'}
 							onClick={() => setView('table')}
 						>
-							表
+							{t('machines.view.table')}
 						</Button>
 						<Button
 							size="sm"
 							variant={view === 'card' ? 'secondary' : 'ghost'}
 							onClick={() => setView('card')}
 						>
-							カード
+							{t('machines.view.card')}
 						</Button>
 					</div>
 					<Button
@@ -108,7 +110,7 @@ export function MachinesPage() {
 						}}
 					>
 						<Plus className="mr-2 h-4 w-4" />
-						マシン追加
+						{t('machines.addButton')}
 					</Button>
 				</div>
 			</div>
@@ -116,7 +118,7 @@ export function MachinesPage() {
 			{view === 'card' ? (
 				// Card/grid view
 				machines.length === 0 ? (
-					<div className="p-4 text-center text-muted-foreground">マシンが登録されていません</div>
+					<div className="p-4 text-center text-muted-foreground">{t('machines.empty')}</div>
 				) : (
 					<div className="grid gap-3 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
 						{machines.map((m) => (
@@ -129,7 +131,7 @@ export function MachinesPage() {
 									setDialogOpen(true)
 								}}
 								onDelete={() => handleDelete(m)}
-								waking={wakeMutation.isPending}
+								waking={wakeMutation.isLoading}
 							/>
 						))}
 					</div>
@@ -140,11 +142,11 @@ export function MachinesPage() {
 					<Table>
 						<TableHeader>
 							<TableRow>
-								<TableHead>名前</TableHead>
-								<TableHead>MAC アドレス</TableHead>
-								<TableHead>ブロードキャスト</TableHead>
-								<TableHead>ステータス</TableHead>
-								<TableHead className="text-right">操作</TableHead>
+								<TableHead>{t('machines.col.name')}</TableHead>
+								<TableHead>{t('machines.col.mac')}</TableHead>
+								<TableHead>{t('machines.col.broadcast')}</TableHead>
+								<TableHead>{t('machines.col.status')}</TableHead>
+								<TableHead className="text-right">{t('machines.col.actions')}</TableHead>
 							</TableRow>
 						</TableHeader>
 						<TableBody>
@@ -158,13 +160,13 @@ export function MachinesPage() {
 										setDialogOpen(true)
 									}}
 									onDelete={() => handleDelete(m)}
-									waking={wakeMutation.isPending}
+									waking={wakeMutation.isLoading}
 								/>
 							))}
 							{machines.length === 0 && (
 								<TableRow>
 									<TableCell colSpan={5} className="text-center text-muted-foreground">
-										マシンが登録されていません
+										{t('machines.empty')}
 									</TableCell>
 								</TableRow>
 							)}
@@ -196,6 +198,7 @@ function MachineRow({
 	onDelete: () => void
 	waking: boolean
 }) {
+	const { t } = useTranslation()
 	const { data: statusData, refetch: checkStatus } = useQuery({
 		queryKey: ['status', machine.id],
 		queryFn: () => machinesApi.status(machine.id),
@@ -214,17 +217,17 @@ function MachineRow({
 						statusData.online ? (
 							<Badge variant="default" className="bg-green-500">
 								<Wifi className="mr-1 h-3 w-3" />
-								オンライン
+								{t('machines.status.online')}
 							</Badge>
 						) : (
-							<Badge variant="secondary">
-								<WifiOff className="mr-1 h-3 w-3" />
-								オフライン
+							<Badge variant='secondary'>
+								<WifiOff className='mr-1 h-3 w-3' />
+								{t('machines.status.offline')}
 							</Badge>
 						)
 					) : (
-						<Button variant="ghost" size="sm" onClick={() => checkStatus()}>
-							確認
+						<Button variant='ghost' size='sm' onClick={() => checkStatus()}>
+							{t('machines.status.check')}
 						</Button>
 					)
 				) : (
@@ -260,6 +263,7 @@ function MobileMachineCard({
 	onDelete: () => void
 	waking: boolean
 }) {
+	const { t } = useTranslation()
 	const { data: statusData, refetch: checkStatus } = useQuery({
 		queryKey: ['status', machine.id],
 		queryFn: () => machinesApi.status(machine.id),
@@ -281,17 +285,17 @@ function MobileMachineCard({
 							statusData.online ? (
 								<Badge variant="default" className="bg-green-500">
 									<Wifi className="mr-1 h-3 w-3" />
-									オンライン
+									{t('machines.status.online')}
 								</Badge>
 							) : (
-								<Badge variant="secondary">
-									<WifiOff className="mr-1 h-3 w-3" />
-									オフライン
+								<Badge variant='secondary'>
+									<WifiOff className='mr-1 h-3 w-3' />
+									{t('machines.status.offline')}
 								</Badge>
 							)
 						) : (
-							<Button variant="ghost" size="sm" onClick={() => checkStatus()}>
-								確認
+							<Button variant='ghost' size='sm' onClick={() => checkStatus()}>
+								{t('machines.status.check')}
 							</Button>
 						)
 					) : (
