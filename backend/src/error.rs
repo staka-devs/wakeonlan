@@ -12,9 +12,6 @@ use crate::domain::error::DomainError;
 pub enum AppError {
     #[error(transparent)]
     Domain(#[from] DomainError),
-
-    #[error("Internal error: {0}")]
-    Internal(String),
 }
 
 impl IntoResponse for AppError {
@@ -23,18 +20,11 @@ impl IntoResponse for AppError {
             AppError::Domain(DomainError::NotFound) => {
                 (StatusCode::NOT_FOUND, "Not found".to_string())
             }
-            AppError::Domain(DomainError::Unauthorized) => {
-                (StatusCode::UNAUTHORIZED, "Unauthorized".to_string())
-            }
             AppError::Domain(DomainError::InvalidInput(msg)) => {
                 (StatusCode::BAD_REQUEST, msg.clone())
             }
             AppError::Domain(DomainError::Internal(msg)) => {
                 tracing::error!("Domain internal error: {msg}");
-                (StatusCode::INTERNAL_SERVER_ERROR, "Internal server error".to_string())
-            }
-            AppError::Internal(msg) => {
-                tracing::error!("App internal error: {msg}");
                 (StatusCode::INTERNAL_SERVER_ERROR, "Internal server error".to_string())
             }
         };

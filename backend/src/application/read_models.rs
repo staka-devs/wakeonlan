@@ -1,8 +1,7 @@
 use chrono::{DateTime, Utc};
 
-/// wake_history + JOIN した読み取り用ドメインモデル
 #[derive(Debug, Clone)]
-pub struct WakeHistory {
+pub struct WakeHistoryView {
     pub id: i64,
     pub machine_id: i32,
     pub machine_name: String,

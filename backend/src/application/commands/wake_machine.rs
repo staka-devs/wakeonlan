@@ -67,9 +67,7 @@ impl WakeMachineHandler {
         };
 
         // WoL 実行結果を履歴に記録（WoL 失敗でも記録する）
-        self.history_repo
-            .record(cmd.machine_id, success)
-            .await?;
+        self.history_repo.record(cmd.machine_id, success).await?;
 
         Ok(WakeMachineResult { success, message })
     }

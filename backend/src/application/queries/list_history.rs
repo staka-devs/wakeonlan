@@ -2,7 +2,8 @@ use std::sync::Arc;
 
 use crate::{
     application::ports::history_repository::HistoryRepository,
-    domain::{error::DomainError, wake_history::WakeHistory},
+    application::read_models::WakeHistoryView,
+    domain::error::DomainError,
 };
 
 pub struct ListHistoryQuery {
@@ -20,7 +21,7 @@ impl ListHistoryHandler {
         Self { history_repo }
     }
 
-    pub async fn execute(&self, q: ListHistoryQuery) -> Result<Vec<WakeHistory>, DomainError> {
+    pub async fn execute(&self, q: ListHistoryQuery) -> Result<Vec<WakeHistoryView>, DomainError> {
         self.history_repo.find_all(q.limit, q.offset).await
     }
 }

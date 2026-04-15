@@ -131,7 +131,7 @@ export function MachinesPage() {
 									setDialogOpen(true)
 								}}
 								onDelete={() => handleDelete(m)}
-								waking={wakeMutation.isLoading}
+								waking={wakeMutation.isPending}
 							/>
 						))}
 					</div>
@@ -160,7 +160,7 @@ export function MachinesPage() {
 										setDialogOpen(true)
 									}}
 									onDelete={() => handleDelete(m)}
-									waking={wakeMutation.isLoading}
+									waking={wakeMutation.isPending}
 								/>
 							))}
 							{machines.length === 0 && (

@@ -2,7 +2,7 @@ use async_trait::async_trait;
 use chrono::Utc;
 use sea_orm::{
     ActiveModelTrait, ActiveValue::Set, DatabaseConnection, EntityTrait, ModelTrait,
-    QueryOrder, RelationTrait, TransactionTrait,
+    QueryOrder, TransactionTrait,
 };
 use sea_orm::entity::prelude::*;
 
@@ -10,7 +10,7 @@ use crate::{
     application::ports::machine_repository::MachineRepository,
     domain::{
         error::DomainError,
-        machine::{MacAddress, Machine, MachineUpdate, NewMachine},
+        machine::{CheckHost, MacAddress, Machine, MachineUpdate, NewMachine, NullableUpdate},
     },
     infrastructure::db::entities::{check_hosts, machines},
 };
@@ -42,7 +42,7 @@ fn to_machine(
         mac_address: MacAddress::new(&m.mac_address)?,
         broadcast_address: m.broadcast_address,
         wol_port: m.wol_port as u16,
-        check_host: ch.map(|c| c.host),
+        check_host: ch.map(|c| CheckHost::new(&c.host)).transpose()?,
         description: m.description,
         created_at: m.created_at.with_timezone(&Utc),
         updated_at: m.updated_at.with_timezone(&Utc),
@@ -94,7 +94,7 @@ impl MachineRepository for PgMachineRepository {
         let check_host_model = if let Some(host) = m.check_host {
             let ch_am = check_hosts::ActiveModel {
                 machine_id: Set(machine_model.id),
-                host: Set(host),
+                host: Set(host.value().to_string()),
                 ..Default::default()
             };
             Some(ch_am.insert(&txn).await.map_err(to_domain_err)?)
@@ -118,64 +118,75 @@ impl MachineRepository for PgMachineRepository {
             return Ok(None);
         };
 
+        let MachineUpdate {
+            name,
+            mac_address,
+            broadcast_address,
+            wol_port,
+            check_host,
+            description,
+        } = u;
+
         // 変更があるフィールドのみ Set する
         let mut am: machines::ActiveModel = machine_model.clone().into();
-        if let Some(name) = u.name {
+        if let Some(name) = name {
             am.name = Set(name);
         }
-        if let Some(mac) = u.mac_address {
+        if let Some(mac) = mac_address {
             am.mac_address = Set(mac.value().to_string());
         }
-        if let Some(ba) = u.broadcast_address {
+        if let Some(ba) = broadcast_address {
             am.broadcast_address = Set(ba);
         }
-        if let Some(port) = u.wol_port {
+        if let Some(port) = wol_port {
             am.wol_port = Set(port as i16);
         }
-        if let Some(desc) = u.description {
-            am.description = Set(desc);
+        match description {
+            NullableUpdate::Set(desc) => am.description = Set(Some(desc)),
+            NullableUpdate::Clear => am.description = Set(None),
+            NullableUpdate::Unchanged => {}
         }
         let updated_machine = am.update(&txn).await.map_err(to_domain_err)?;
 
         // check_host の変更処理
-        let check_host_model = if let Some(maybe_host) = u.check_host {
-            let existing = updated_machine
-                .find_related(check_hosts::Entity)
-                .one(&txn)
-                .await
-                .map_err(to_domain_err)?;
+        let check_host_model = match check_host {
+            NullableUpdate::Set(host) => {
+                let existing = updated_machine
+                    .find_related(check_hosts::Entity)
+                    .one(&txn)
+                    .await
+                    .map_err(to_domain_err)?;
 
-            match maybe_host {
-                Some(host) => {
-                    // upsert
-                    if let Some(existing_ch) = existing {
-                        let mut ch_am: check_hosts::ActiveModel = existing_ch.into();
-                        ch_am.host = Set(host);
-                        Some(ch_am.update(&txn).await.map_err(to_domain_err)?)
-                    } else {
-                        let ch_am = check_hosts::ActiveModel {
-                            machine_id: Set(id),
-                            host: Set(host),
-                            ..Default::default()
-                        };
-                        Some(ch_am.insert(&txn).await.map_err(to_domain_err)?)
-                    }
-                }
-                None => {
-                    // 削除
-                    if let Some(existing_ch) = existing {
-                        existing_ch.delete(&txn).await.map_err(to_domain_err)?;
-                    }
-                    None
+                if let Some(existing_ch) = existing {
+                    let mut ch_am: check_hosts::ActiveModel = existing_ch.into();
+                    ch_am.host = Set(host.value().to_string());
+                    Some(ch_am.update(&txn).await.map_err(to_domain_err)?)
+                } else {
+                    let ch_am = check_hosts::ActiveModel {
+                        machine_id: Set(id),
+                        host: Set(host.value().to_string()),
+                        ..Default::default()
+                    };
+                    Some(ch_am.insert(&txn).await.map_err(to_domain_err)?)
                 }
             }
-        } else {
-            // 変更なし: 現在の check_host をそのまま返す
-            updated_machine
+            NullableUpdate::Clear => {
+                let existing = updated_machine
+                    .find_related(check_hosts::Entity)
+                    .one(&txn)
+                    .await
+                    .map_err(to_domain_err)?;
+
+                if let Some(existing_ch) = existing {
+                    existing_ch.delete(&txn).await.map_err(to_domain_err)?;
+                }
+                None
+            }
+            NullableUpdate::Unchanged => updated_machine
                 .find_related(check_hosts::Entity)
                 .one(&txn)
                 .await
-                .map_err(to_domain_err)?
+                .map_err(to_domain_err)?,
         };
 
         txn.commit().await.map_err(to_domain_err)?;

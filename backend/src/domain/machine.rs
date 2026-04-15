@@ -30,6 +30,26 @@ impl MacAddress {
     }
 }
 
+/// 検証済みの死活確認ホスト
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CheckHost(String);
+
+impl CheckHost {
+    pub fn new(host: &str) -> Result<Self, DomainError> {
+        let trimmed = host.trim();
+        if trimmed.is_empty() {
+            return Err(DomainError::InvalidInput(
+                "check_host must not be empty".to_string(),
+            ));
+        }
+        Ok(Self(trimmed.to_string()))
+    }
+
+    pub fn value(&self) -> &str {
+        &self.0
+    }
+}
+
 // ─── Entity ──────────────────────────────────────────────────────────────────
 
 #[derive(Debug, Clone)]
@@ -41,8 +61,8 @@ pub struct Machine {
     pub broadcast_address: String,
     /// WoL の Magic Packet 送信ポート (通常 9)
     pub wol_port: u16,
-    /// ICMP で死活確認するホスト (None = 確認なし)。check_hosts テーブルから JOIN。
-    pub check_host: Option<String>,
+    /// 死活確認に使うホスト (None = 確認なし)
+    pub check_host: Option<CheckHost>,
     pub description: Option<String>,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
@@ -50,22 +70,45 @@ pub struct Machine {
 
 // ─── Write Models ────────────────────────────────────────────────────────────
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum NullableUpdate<T> {
+    Unchanged,
+    Set(T),
+    Clear,
+}
+
 pub struct NewMachine {
     pub name: String,
     pub mac_address: MacAddress,
     pub broadcast_address: String,
     pub wol_port: u16,
-    pub check_host: Option<String>,
+    pub check_host: Option<CheckHost>,
     pub description: Option<String>,
 }
 
-/// `None` = 変更不要 / `Some(None)` = フィールドを削除する
+/// 部分更新用のモデル
 pub struct MachineUpdate {
     pub name: Option<String>,
     pub mac_address: Option<MacAddress>,
     pub broadcast_address: Option<String>,
     pub wol_port: Option<u16>,
-    /// Some(Some(host)) = 設定・更新 / Some(None) = 削除 / None = 変更なし
-    pub check_host: Option<Option<String>>,
-    pub description: Option<Option<String>>,
+    pub check_host: NullableUpdate<CheckHost>,
+    pub description: NullableUpdate<String>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::CheckHost;
+
+    #[test]
+    fn check_host_rejects_blank_input() {
+        assert!(CheckHost::new("").is_err());
+        assert!(CheckHost::new("   ").is_err());
+    }
+
+    #[test]
+    fn check_host_trims_input() {
+        let host = CheckHost::new("  example.local  ").unwrap();
+        assert_eq!(host.value(), "example.local");
+    }
 }

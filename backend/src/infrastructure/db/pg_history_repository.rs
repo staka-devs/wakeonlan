@@ -7,7 +7,8 @@ use sea_orm::{
 
 use crate::{
     application::ports::history_repository::HistoryRepository,
-    domain::{error::DomainError, wake_history::WakeHistory},
+    application::read_models::WakeHistoryView,
+    domain::error::DomainError,
     infrastructure::db::entities::{machines, wake_histories},
 };
 
@@ -25,8 +26,8 @@ fn to_domain_err(e: impl std::fmt::Display) -> DomainError {
     DomainError::Internal(e.to_string())
 }
 
-fn to_wake_history(wh: wake_histories::Model, machine: machines::Model) -> WakeHistory {
-    WakeHistory {
+fn to_wake_history(wh: wake_histories::Model, machine: machines::Model) -> WakeHistoryView {
+    WakeHistoryView {
         id: wh.id,
         machine_id: wh.machine_id,
         machine_name: machine.name,
@@ -38,7 +39,7 @@ fn to_wake_history(wh: wake_histories::Model, machine: machines::Model) -> WakeH
 
 #[async_trait]
 impl HistoryRepository for PgHistoryRepository {
-    async fn find_all(&self, limit: i64, offset: i64) -> Result<Vec<WakeHistory>, DomainError> {
+    async fn find_all(&self, limit: i64, offset: i64) -> Result<Vec<WakeHistoryView>, DomainError> {
         let rows = wake_histories::Entity::find()
             .order_by_desc(wake_histories::Column::TriggeredAt)
             .offset(offset as u64)
@@ -73,7 +74,7 @@ impl HistoryRepository for PgHistoryRepository {
         machine_id: i32,
         limit: i64,
         offset: i64,
-    ) -> Result<Vec<WakeHistory>, DomainError> {
+    ) -> Result<Vec<WakeHistoryView>, DomainError> {
         let machine = machines::Entity::find_by_id(machine_id)
             .one(&self.db)
             .await
@@ -95,20 +96,13 @@ impl HistoryRepository for PgHistoryRepository {
             .collect())
     }
 
-    async fn record(&self, machine_id: i32, success: bool) -> Result<WakeHistory, DomainError> {
+    async fn record(&self, machine_id: i32, success: bool) -> Result<(), DomainError> {
         let am = wake_histories::ActiveModel {
             machine_id: Set(machine_id),
             success: Set(success),
             ..Default::default()
         };
-        let model = am.insert(&self.db).await.map_err(to_domain_err)?;
-
-        let machine = machines::Entity::find_by_id(machine_id)
-            .one(&self.db)
-            .await
-            .map_err(to_domain_err)?
-            .ok_or(DomainError::NotFound)?;
-
-        Ok(to_wake_history(model, machine))
+        am.insert(&self.db).await.map_err(to_domain_err)?;
+        Ok(())
     }
 }

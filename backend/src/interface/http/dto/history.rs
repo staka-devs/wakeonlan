@@ -1,6 +1,6 @@
 use serde::Serialize;
 
-use crate::domain::wake_history::WakeHistory;
+use crate::application::read_models::WakeHistoryView;
 
 #[derive(Serialize)]
 pub struct WakeHistoryResponse {
@@ -12,8 +12,8 @@ pub struct WakeHistoryResponse {
     pub note: Option<String>,
 }
 
-impl From<WakeHistory> for WakeHistoryResponse {
-    fn from(h: WakeHistory) -> Self {
+impl From<WakeHistoryView> for WakeHistoryResponse {
+    fn from(h: WakeHistoryView) -> Self {
         Self {
             id: h.id,
             machine_id: h.machine_id,

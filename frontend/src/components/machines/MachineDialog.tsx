@@ -95,7 +95,7 @@ export function MachineDialog({ open, onOpenChange, machine, onSaved }: Props) {
 		}
 	}
 
-	const pending = createMutation.isLoading || updateMutation.isLoading
+	const pending = createMutation.isPending || updateMutation.isPending
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>

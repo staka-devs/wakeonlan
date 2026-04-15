@@ -5,9 +5,6 @@ pub enum DomainError {
     #[error("Not found")]
     NotFound,
 
-    #[error("Unauthorized")]
-    Unauthorized,
-
     #[error("Invalid input: {0}")]
     InvalidInput(String),
 

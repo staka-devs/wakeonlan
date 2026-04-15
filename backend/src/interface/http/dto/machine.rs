@@ -5,7 +5,7 @@ use crate::{
         create_machine::CreateMachineCommand,
         update_machine::UpdateMachineCommand,
     },
-    domain::machine::Machine,
+    domain::machine::{Machine, NullableUpdate},
 };
 
 // ─── Request DTOs ─────────────────────────────────────────────────────────────
@@ -53,8 +53,8 @@ impl UpdateMachineRequest {
             mac_address: self.mac_address,
             broadcast_address: self.broadcast_address,
             wol_port: self.wol_port,
-            check_host: self.check_host,
-            description: self.description,
+            check_host: map_nullable_update(self.check_host),
+            description: map_nullable_update(self.description),
         }
     }
 }
@@ -82,7 +82,7 @@ impl From<Machine> for MachineResponse {
             mac_address: m.mac_address.value().to_string(),
             broadcast_address: m.broadcast_address,
             wol_port: m.wol_port,
-            check_host: m.check_host,
+            check_host: m.check_host.map(|host| host.value().to_string()),
             description: m.description,
             created_at: m.created_at,
             updated_at: m.updated_at,
@@ -108,4 +108,12 @@ fn default_broadcast() -> String {
 
 fn default_wol_port() -> u16 {
     9
+}
+
+fn map_nullable_update<T>(value: Option<Option<T>>) -> NullableUpdate<T> {
+    match value {
+        Some(Some(inner)) => NullableUpdate::Set(inner),
+        Some(None) => NullableUpdate::Clear,
+        None => NullableUpdate::Unchanged,
+    }
 }

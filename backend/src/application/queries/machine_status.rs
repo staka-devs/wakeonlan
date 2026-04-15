@@ -41,7 +41,6 @@ impl GetMachineStatusHandler {
                 "check_host is not configured for this machine".to_string(),
             )
         })?;
-        // check_hosts テーブルが存在する場合は常に ICMP ping
-        self.status_svc.check(&host, None).await
+        self.status_svc.check(host.value()).await
     }
 }

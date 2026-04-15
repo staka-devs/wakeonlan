@@ -4,7 +4,7 @@ use crate::{
     application::ports::machine_repository::MachineRepository,
     domain::{
         error::DomainError,
-        machine::{MacAddress, Machine, NewMachine},
+        machine::{CheckHost, MacAddress, Machine, NewMachine},
     },
 };
 
@@ -33,12 +33,13 @@ impl CreateMachineHandler {
 
     pub async fn execute(&self, cmd: CreateMachineCommand) -> Result<Machine, DomainError> {
         let mac = MacAddress::new(&cmd.mac_address)?;
+        let check_host = cmd.check_host.as_deref().map(CheckHost::new).transpose()?;
         let new_machine = NewMachine {
             name: cmd.name,
             mac_address: mac,
             broadcast_address: cmd.broadcast_address,
             wol_port: cmd.wol_port,
-            check_host: cmd.check_host,
+            check_host,
             description: cmd.description,
         };
         self.machine_repo.create(new_machine).await

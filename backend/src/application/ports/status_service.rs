@@ -9,7 +9,5 @@ pub struct StatusResult {
 
 #[async_trait]
 pub trait StatusService: Send + Sync {
-    /// port が Some(p) なら TCP:p で接続確認。
-    /// None なら ICMP ping で確認。
-    async fn check(&self, host: &str, port: Option<u16>) -> Result<StatusResult, DomainError>;
+    async fn check(&self, host: &str) -> Result<StatusResult, DomainError>;
 }

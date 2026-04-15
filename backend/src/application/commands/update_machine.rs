@@ -4,7 +4,7 @@ use crate::{
     application::ports::machine_repository::MachineRepository,
     domain::{
         error::DomainError,
-        machine::{MacAddress, Machine, MachineUpdate},
+        machine::{CheckHost, MacAddress, Machine, MachineUpdate, NullableUpdate},
     },
 };
 
@@ -16,9 +16,8 @@ pub struct UpdateMachineCommand {
     pub mac_address: Option<String>,
     pub broadcast_address: Option<String>,
     pub wol_port: Option<u16>,
-    /// `Some(None)` = フィールドを削除する / `None` = 変更しない
-    pub check_host: Option<Option<String>>,
-    pub description: Option<Option<String>>,
+    pub check_host: NullableUpdate<String>,
+    pub description: NullableUpdate<String>,
 }
 
 // ─── Handler ─────────────────────────────────────────────────────────────────
@@ -37,20 +36,35 @@ impl UpdateMachineHandler {
         &self,
         cmd: UpdateMachineCommand,
     ) -> Result<Option<Machine>, DomainError> {
-        let mac = cmd
-            .mac_address
+        let UpdateMachineCommand {
+            id,
+            name,
+            mac_address,
+            broadcast_address,
+            wol_port,
+            check_host,
+            description,
+        } = cmd;
+
+        let mac = mac_address
             .as_deref()
             .map(MacAddress::new)
             .transpose()?;
 
-        let update = MachineUpdate {
-            name: cmd.name,
-            mac_address: mac,
-            broadcast_address: cmd.broadcast_address,
-            wol_port: cmd.wol_port,
-            check_host: cmd.check_host,
-            description: cmd.description,
+        let check_host = match check_host {
+            NullableUpdate::Set(host) => NullableUpdate::Set(CheckHost::new(&host)?),
+            NullableUpdate::Clear => NullableUpdate::Clear,
+            NullableUpdate::Unchanged => NullableUpdate::Unchanged,
         };
-        self.machine_repo.update(cmd.id, update).await
+
+        let update = MachineUpdate {
+            name,
+            mac_address: mac,
+            broadcast_address,
+            wol_port,
+            check_host,
+            description,
+        };
+        self.machine_repo.update(id, update).await
     }
 }
