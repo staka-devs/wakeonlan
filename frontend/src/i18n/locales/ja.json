@@ -40,6 +40,8 @@
 	"dialog": {
 		"titleAdd": "マシン追加",
 		"titleEdit": "マシン編集",
+		"descriptionAdd": "新しいマシン情報を入力して保存します。",
+		"descriptionEdit": "既存マシン情報を編集して保存します。",
 		"field": {
 			"name": "名前 *",
 			"mac": "MAC アドレス *",

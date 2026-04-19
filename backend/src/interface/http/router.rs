@@ -19,7 +19,6 @@ pub fn build_router(state: AppState) -> Router {
         .allow_headers(Any);
 
     Router::new()
-        // ── Machines ──────────────────────────────────────────────────────
         .route(
             "/api/machines",
             get(machines::list_machines).post(machines::create_machine),
@@ -33,7 +32,6 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/machines/:id/wake",   post(machines::wake_machine))
         .route("/api/machines/:id/status", get(machines::machine_status))
         .route("/api/machines/:id/history", get(history::machine_history))
-        // ── History ───────────────────────────────────────────────────────
         .route("/api/history", get(history::list_history))
         .layer(TraceLayer::new_for_http())
         .layer(cors)

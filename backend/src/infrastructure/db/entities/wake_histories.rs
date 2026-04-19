@@ -1,6 +1,5 @@
 use sea_orm::entity::prelude::*;
 
-/// `wake_histories` テーブルの SeaORM エンティティ
 #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
 #[sea_orm(table_name = "wake_histories")]
 pub struct Model {

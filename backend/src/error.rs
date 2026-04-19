@@ -33,3 +33,29 @@ impl IntoResponse for AppError {
 }
 
 pub type AppResult<T> = Result<T, AppError>;
+
+#[cfg(test)]
+mod tests {
+    use axum::response::IntoResponse;
+
+    use super::*;
+
+    #[test]
+    fn not_found_maps_to_404() {
+        let response = AppError::from(DomainError::NotFound).into_response();
+        assert_eq!(response.status(), StatusCode::NOT_FOUND);
+    }
+
+    #[test]
+    fn invalid_input_maps_to_400() {
+        let response = AppError::from(DomainError::InvalidInput("bad request".into()))
+            .into_response();
+        assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    }
+
+    #[test]
+    fn internal_error_maps_to_500() {
+        let response = AppError::from(DomainError::Internal("db down".into())).into_response();
+        assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
+    }
+}

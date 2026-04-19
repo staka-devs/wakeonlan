@@ -8,8 +8,6 @@ use crate::{
     },
 };
 
-// ─── Command ─────────────────────────────────────────────────────────────────
-
 pub struct CreateMachineCommand {
     pub name: String,
     pub mac_address: String,
@@ -18,8 +16,6 @@ pub struct CreateMachineCommand {
     pub check_host: Option<String>,
     pub description: Option<String>,
 }
-
-// ─── Handler ─────────────────────────────────────────────────────────────────
 
 #[derive(Clone)]
 pub struct CreateMachineHandler {

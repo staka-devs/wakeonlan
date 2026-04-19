@@ -48,7 +48,6 @@ impl HistoryRepository for PgHistoryRepository {
             .await
             .map_err(to_domain_err)?;
 
-        // 関連する machines を一括取得（N+1 回避）
         let machine_ids: Vec<i32> = rows.iter().map(|wh| wh.machine_id).collect();
         let machines_list = machines::Entity::find()
             .filter(machines::Column::Id.is_in(machine_ids))

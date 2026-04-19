@@ -8,8 +8,6 @@ use crate::{
     domain::machine::{Machine, NullableUpdate},
 };
 
-// ─── Request DTOs ─────────────────────────────────────────────────────────────
-
 #[derive(Debug, Deserialize)]
 pub struct CreateMachineRequest {
     pub name: String,
@@ -58,8 +56,6 @@ impl UpdateMachineRequest {
         }
     }
 }
-
-// ─── Response DTOs ────────────────────────────────────────────────────────────
 
 #[derive(Debug, Serialize)]
 pub struct MachineResponse {

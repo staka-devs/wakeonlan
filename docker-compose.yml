@@ -21,7 +21,7 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     restart: unless-stopped
-    network_mode: host # ホストのネットワーク(Tailscale等)にアクセスするため
+    network_mode: host
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-wakeonlan}:${POSTGRES_PASSWORD:-wakeonlan}@127.0.0.1:5433/${POSTGRES_DB:-wakeonlan}
       BIND_ADDR: 0.0.0.0:8081
@@ -29,7 +29,7 @@ services:
       db:
         condition: service_healthy
     cap_add:
-      - NET_RAW # ICMP ping に必要
+      - NET_RAW
 
   frontend:
     build:

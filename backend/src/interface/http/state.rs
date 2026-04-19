@@ -7,8 +7,6 @@ use crate::application::ports::{
     wol_service::WolService,
 };
 
-/// Axum の State として共有される依存オブジェクト群。
-/// 全フィールドが `Arc<dyn Trait>` で Clone 可能。
 #[derive(Clone)]
 pub struct AppState {
     pub machine_repo: Arc<dyn MachineRepository>,

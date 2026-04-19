@@ -9,20 +9,14 @@ use crate::{
     domain::error::DomainError,
 };
 
-// ─── Command ─────────────────────────────────────────────────────────────────
-
 pub struct WakeMachineCommand {
     pub machine_id: i32,
 }
-
-// ─── Result ──────────────────────────────────────────────────────────────────
 
 pub struct WakeMachineResult {
     pub success: bool,
     pub message: String,
 }
-
-// ─── Handler ─────────────────────────────────────────────────────────────────
 
 #[derive(Clone)]
 pub struct WakeMachineHandler {
@@ -66,7 +60,6 @@ impl WakeMachineHandler {
             }
         };
 
-        // WoL 実行結果を履歴に記録（WoL 失敗でも記録する）
         self.history_repo.record(cmd.machine_id, success).await?;
 
         Ok(WakeMachineResult { success, message })

@@ -8,8 +8,6 @@ use crate::{
     },
 };
 
-// ─── Command ─────────────────────────────────────────────────────────────────
-
 pub struct UpdateMachineCommand {
     pub id: i32,
     pub name: Option<String>,
@@ -19,8 +17,6 @@ pub struct UpdateMachineCommand {
     pub check_host: NullableUpdate<String>,
     pub description: NullableUpdate<String>,
 }
-
-// ─── Handler ─────────────────────────────────────────────────────────────────
 
 #[derive(Clone)]
 pub struct UpdateMachineHandler {

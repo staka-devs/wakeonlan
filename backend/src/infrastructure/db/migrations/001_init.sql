@@ -1,5 +1,3 @@
--- ─── machines ───────────────────────────────────────────────────────────────
--- WoL 送信に必要な情報のみを持つ。ステータス確認先は check_hosts に分離。
 CREATE TABLE machines (
     id                SERIAL PRIMARY KEY,
     name              VARCHAR(100) NOT NULL,
@@ -11,9 +9,6 @@ CREATE TABLE machines (
     updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- ─── check_hosts ────────────────────────────────────────────────────────────
--- 死活確認先ホスト (ICMP ping)。1 マシンに対して 0 または 1 件。
--- machines とは別テーブルにすることで machines の NULL 列を排除 (3NF)。
 CREATE TABLE check_hosts (
     id          SERIAL PRIMARY KEY,
     machine_id  INTEGER NOT NULL UNIQUE REFERENCES machines(id) ON DELETE CASCADE,
@@ -21,7 +16,6 @@ CREATE TABLE check_hosts (
     created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- ─── wake_histories ─────────────────────────────────────────────────────────
 CREATE TABLE wake_histories (
     id           BIGSERIAL PRIMARY KEY,
     machine_id   INTEGER NOT NULL REFERENCES machines(id) ON DELETE CASCADE,
@@ -30,7 +24,6 @@ CREATE TABLE wake_histories (
     note         TEXT
 );
 
--- ─── updated_at 自動更新トリガー ────────────────────────────────────────────
 CREATE OR REPLACE FUNCTION update_updated_at()
 RETURNS TRIGGER AS $$
 BEGIN

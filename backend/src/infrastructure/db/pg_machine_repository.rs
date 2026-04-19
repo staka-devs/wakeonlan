@@ -15,7 +15,6 @@ use crate::{
     infrastructure::db::entities::{check_hosts, machines},
 };
 
-// ─── Repository ──────────────────────────────────────────────────────────────
 
 pub struct PgMachineRepository {
     db: DatabaseConnection,
@@ -31,7 +30,6 @@ fn to_domain_err(e: impl std::fmt::Display) -> DomainError {
     DomainError::Internal(e.to_string())
 }
 
-/// SeaORM の Model + オプションの check_hosts::Model からドメインの Machine を構築する
 fn to_machine(
     m: machines::Model,
     ch: Option<check_hosts::Model>,
@@ -127,7 +125,6 @@ impl MachineRepository for PgMachineRepository {
             description,
         } = u;
 
-        // 変更があるフィールドのみ Set する
         let mut am: machines::ActiveModel = machine_model.clone().into();
         if let Some(name) = name {
             am.name = Set(name);
@@ -148,7 +145,6 @@ impl MachineRepository for PgMachineRepository {
         }
         let updated_machine = am.update(&txn).await.map_err(to_domain_err)?;
 
-        // check_host の変更処理
         let check_host_model = match check_host {
             NullableUpdate::Set(host) => {
                 let existing = updated_machine

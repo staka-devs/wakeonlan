@@ -5,13 +5,9 @@ use crate::{
     domain::error::DomainError,
 };
 
-// ─── Command ─────────────────────────────────────────────────────────────────
-
 pub struct DeleteMachineCommand {
     pub id: i32,
 }
-
-// ─── Handler ─────────────────────────────────────────────────────────────────
 
 #[derive(Clone)]
 pub struct DeleteMachineHandler {
@@ -23,7 +19,6 @@ impl DeleteMachineHandler {
         Self { machine_repo }
     }
 
-    /// `Ok(true)` = 削除成功 / `Ok(false)` = 対象が存在しなかった
     pub async fn execute(&self, cmd: DeleteMachineCommand) -> Result<bool, DomainError> {
         self.machine_repo.delete(cmd.id).await
     }

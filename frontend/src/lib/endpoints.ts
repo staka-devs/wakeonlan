@@ -8,8 +8,6 @@ import type {
 } from '@/types'
 import { apiClient } from './api'
 
-// ─── Machines ─────────────────────────────────────────────────────────────────
-
 export const machinesApi = {
 	list: () =>
 		apiClient.get<Machine[]>('/api/machines').then((r) => r.data),
@@ -37,8 +35,6 @@ export const machinesApi = {
 			.get<WakeHistory[]>(`/api/machines/${id}/history`)
 			.then((r) => r.data),
 }
-
-// ─── History ──────────────────────────────────────────────────────────────────
 
 export const historyApi = {
 	list: (limit = 50, offset = 0) =>

@@ -28,8 +28,6 @@ use crate::{
     },
 };
 
-// ─── Query Handlers ───────────────────────────────────────────────────────────
-
 pub async fn list_machines(
     State(state): State<AppState>,
 ) -> AppResult<Json<Vec<MachineResponse>>> {
@@ -64,8 +62,6 @@ pub async fn machine_status(
         method: result.method,
     }))
 }
-
-// ─── Command Handlers ─────────────────────────────────────────────────────────
 
 pub async fn create_machine(
     State(state): State<AppState>,

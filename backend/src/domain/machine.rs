@@ -2,9 +2,6 @@ use chrono::{DateTime, Utc};
 
 use super::error::DomainError;
 
-// ─── Value Object ────────────────────────────────────────────────────────────
-
-/// 検証済み MAC アドレス (AA:BB:CC:DD:EE:FF 形式・大文字正規化済み)
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MacAddress(String);
 
@@ -30,7 +27,6 @@ impl MacAddress {
     }
 }
 
-/// 検証済みの死活確認ホスト
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CheckHost(String);
 
@@ -50,25 +46,18 @@ impl CheckHost {
     }
 }
 
-// ─── Entity ──────────────────────────────────────────────────────────────────
-
 #[derive(Debug, Clone)]
 pub struct Machine {
     pub id: i32,
     pub name: String,
     pub mac_address: MacAddress,
-    /// WoL ブロードキャスト先 (例: "255.255.255.255")
     pub broadcast_address: String,
-    /// WoL の Magic Packet 送信ポート (通常 9)
     pub wol_port: u16,
-    /// 死活確認に使うホスト (None = 確認なし)
     pub check_host: Option<CheckHost>,
     pub description: Option<String>,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
 }
-
-// ─── Write Models ────────────────────────────────────────────────────────────
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum NullableUpdate<T> {
@@ -86,7 +75,6 @@ pub struct NewMachine {
     pub description: Option<String>,
 }
 
-/// 部分更新用のモデル
 pub struct MachineUpdate {
     pub name: Option<String>,
     pub mac_address: Option<MacAddress>,

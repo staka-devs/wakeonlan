@@ -40,6 +40,8 @@
 	"dialog": {
 		"titleAdd": "Add Machine",
 		"titleEdit": "Edit Machine",
+		"descriptionAdd": "Enter a new machine and save it.",
+		"descriptionEdit": "Update the existing machine details and save them.",
 		"field": {
 			"name": "Name *",
 			"mac": "MAC Address *",

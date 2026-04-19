@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label'
 import {
 	Dialog,
 	DialogContent,
+	DialogDescription,
 	DialogHeader,
 	DialogTitle,
 	DialogFooter,
@@ -102,6 +103,9 @@ export function MachineDialog({ open, onOpenChange, machine, onSaved }: Props) {
 			<DialogContent className="sm:max-w-md">
 				<DialogHeader>
 					<DialogTitle>{isEdit ? t('dialog.titleEdit') : t('dialog.titleAdd')}</DialogTitle>
+					<DialogDescription className="sr-only">
+						{isEdit ? t('dialog.descriptionEdit') : t('dialog.descriptionAdd')}
+					</DialogDescription>
 				</DialogHeader>
 				<form onSubmit={handleSubmit} className="space-y-3">
 					<Field label={t('dialog.field.name')} id="name">

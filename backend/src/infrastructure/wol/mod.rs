@@ -7,8 +7,6 @@ use crate::{
     domain::error::DomainError,
 };
 
-// ─── Magic Packet 生成 ────────────────────────────────────────────────────────
-
 fn parse_mac(mac: &str) -> Result<[u8; 6], DomainError> {
     let parts: Vec<&str> = mac.split(':').collect();
     if parts.len() != 6 {
@@ -35,8 +33,6 @@ fn build_magic_packet(mac: &[u8; 6]) -> [u8; 102] {
     pkt
 }
 
-// ─── Service Implementation ──────────────────────────────────────────────────
-
 pub struct WolServiceImpl;
 
 #[async_trait]
@@ -45,7 +41,6 @@ impl WolService for WolServiceImpl {
         let mac = mac.to_string();
         let broadcast_addr = broadcast_addr.to_string();
 
-        // ソケット IO はブロッキングなのでスレッドプールで実行する
         tokio::task::spawn_blocking(move || {
             let mac_bytes = parse_mac(&mac)?;
             let pkt = build_magic_packet(&mac_bytes);
@@ -80,8 +75,6 @@ impl WolService for WolServiceImpl {
         .map_err(|e| DomainError::Internal(e.to_string()))?
     }
 }
-
-// ─── Tests ───────────────────────────────────────────────────────────────────
 
 #[cfg(test)]
 mod tests {

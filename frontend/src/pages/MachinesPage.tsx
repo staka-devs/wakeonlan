@@ -55,7 +55,6 @@ export function MachinesPage() {
 		deleteMutation.mutate(machine.id)
 	}
 
-	// view: 'table' | 'card'
 	const [view, setView] = useState<'table' | 'card'>('table')
 
 	useEffect(() => {
@@ -116,7 +115,6 @@ export function MachinesPage() {
 			</div>
 
 			{view === 'card' ? (
-				// Card/grid view
 				machines.length === 0 ? (
 					<div className="p-4 text-center text-muted-foreground">{t('machines.empty')}</div>
 				) : (
@@ -137,7 +135,6 @@ export function MachinesPage() {
 					</div>
 				)
 			) : (
-				// Table view
 				<div>
 					<Table>
 						<TableHeader>
@@ -202,8 +199,8 @@ function MachineRow({
 	const { data: statusData, refetch: checkStatus } = useQuery({
 		queryKey: ['status', machine.id],
 		queryFn: () => machinesApi.status(machine.id),
-		enabled: !!machine.check_host, // check_host が設定されているマシンのみ自動実行
-		refetchInterval: 30_000,       // 30秒ごとに自動更新
+		enabled: machine.check_host !== null,
+		refetchInterval: 30_000,
 	})
 
 	return (

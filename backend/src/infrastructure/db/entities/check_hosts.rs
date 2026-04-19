@@ -1,7 +1,5 @@
 use sea_orm::entity::prelude::*;
 
-/// `check_hosts` テーブルの SeaORM エンティティ
-/// 1 マシンにつき 0 または 1 件 (machine_id UNIQUE)。
 #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
 #[sea_orm(table_name = "check_hosts")]
 pub struct Model {
