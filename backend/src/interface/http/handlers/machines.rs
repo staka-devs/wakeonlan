@@ -28,12 +28,12 @@ use crate::{
     },
 };
 
-pub async fn list_machines(
-    State(state): State<AppState>,
-) -> AppResult<Json<Vec<MachineResponse>>> {
+pub async fn list_machines(State(state): State<AppState>) -> AppResult<Json<Vec<MachineResponse>>> {
     let handler = ListMachinesHandler::new(state.machine_repo.clone());
     let machines = handler.execute(ListMachinesQuery).await?;
-    Ok(Json(machines.into_iter().map(MachineResponse::from).collect()))
+    Ok(Json(
+        machines.into_iter().map(MachineResponse::from).collect(),
+    ))
 }
 
 pub async fn get_machine(
@@ -44,7 +44,9 @@ pub async fn get_machine(
     let machine = handler
         .execute(GetMachineQuery { id })
         .await?
-        .ok_or(AppError::Domain(crate::domain::error::DomainError::NotFound))?;
+        .ok_or(AppError::Domain(
+            crate::domain::error::DomainError::NotFound,
+        ))?;
     Ok(Json(MachineResponse::from(machine)))
 }
 
@@ -81,7 +83,9 @@ pub async fn update_machine(
     let machine = handler
         .execute(req.into_command(id))
         .await?
-        .ok_or(AppError::Domain(crate::domain::error::DomainError::NotFound))?;
+        .ok_or(AppError::Domain(
+            crate::domain::error::DomainError::NotFound,
+        ))?;
     Ok(Json(MachineResponse::from(machine)))
 }
 
@@ -94,7 +98,9 @@ pub async fn delete_machine(
     if deleted {
         Ok(StatusCode::NO_CONTENT)
     } else {
-        Err(AppError::Domain(crate::domain::error::DomainError::NotFound))
+        Err(AppError::Domain(
+            crate::domain::error::DomainError::NotFound,
+        ))
     }
 }
 
@@ -108,9 +114,7 @@ pub async fn wake_machine(
         state.wol_svc.clone(),
     );
     let result = handler
-        .execute(WakeMachineCommand {
-            machine_id: id,
-        })
+        .execute(WakeMachineCommand { machine_id: id })
         .await?;
     Ok(Json(WakeResponse {
         success: result.success,

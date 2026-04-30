@@ -2,8 +2,7 @@ use std::sync::Arc;
 
 use crate::{
     application::ports::history_repository::HistoryRepository,
-    application::read_models::WakeHistoryView,
-    domain::error::DomainError,
+    application::read_models::WakeHistoryView, domain::error::DomainError,
 };
 
 pub struct ListHistoryQuery {

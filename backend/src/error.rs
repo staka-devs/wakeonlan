@@ -25,7 +25,10 @@ impl IntoResponse for AppError {
             }
             AppError::Domain(DomainError::Internal(msg)) => {
                 tracing::error!("Domain internal error: {msg}");
-                (StatusCode::INTERNAL_SERVER_ERROR, "Internal server error".to_string())
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    "Internal server error".to_string(),
+                )
             }
         };
         (status, Json(json!({ "error": message }))).into_response()
@@ -48,8 +51,8 @@ mod tests {
 
     #[test]
     fn invalid_input_maps_to_400() {
-        let response = AppError::from(DomainError::InvalidInput("bad request".into()))
-            .into_response();
+        let response =
+            AppError::from(DomainError::InvalidInput("bad request".into())).into_response();
         assert_eq!(response.status(), StatusCode::BAD_REQUEST);
     }
 

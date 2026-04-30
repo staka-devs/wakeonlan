@@ -2,8 +2,7 @@ use std::sync::Arc;
 
 use crate::{
     application::ports::{
-        history_repository::HistoryRepository,
-        machine_repository::MachineRepository,
+        history_repository::HistoryRepository, machine_repository::MachineRepository,
         wol_service::WolService,
     },
     domain::error::DomainError,
@@ -38,10 +37,7 @@ impl WakeMachineHandler {
         }
     }
 
-    pub async fn execute(
-        &self,
-        cmd: WakeMachineCommand,
-    ) -> Result<WakeMachineResult, DomainError> {
+    pub async fn execute(&self, cmd: WakeMachineCommand) -> Result<WakeMachineResult, DomainError> {
         let machine = self
             .machine_repo
             .find_by_id(cmd.machine_id)
@@ -50,7 +46,11 @@ impl WakeMachineHandler {
 
         let (success, message) = match self
             .wol_svc
-            .send(machine.mac_address.value(), &machine.broadcast_address, machine.wol_port)
+            .send(
+                machine.mac_address.value(),
+                &machine.broadcast_address,
+                machine.wol_port,
+            )
             .await
         {
             Ok(_) => (true, "Magic Packet sent".to_string()),

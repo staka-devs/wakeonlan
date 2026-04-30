@@ -1,10 +1,8 @@
 use std::sync::Arc;
 
 use crate::application::ports::{
-    history_repository::HistoryRepository,
-    machine_repository::MachineRepository,
-    status_service::StatusService,
-    wol_service::WolService,
+    history_repository::HistoryRepository, machine_repository::MachineRepository,
+    status_service::StatusService, wol_service::WolService,
 };
 
 #[derive(Clone)]

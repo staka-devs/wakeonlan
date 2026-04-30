@@ -37,9 +37,7 @@ impl GetMachineStatusHandler {
             .ok_or(DomainError::NotFound)?;
 
         let host = machine.check_host.ok_or_else(|| {
-            DomainError::InvalidInput(
-                "check_host is not configured for this machine".to_string(),
-            )
+            DomainError::InvalidInput("check_host is not configured for this machine".to_string())
         })?;
         self.status_svc.check(host.value()).await
     }

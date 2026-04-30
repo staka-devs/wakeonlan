@@ -12,10 +12,8 @@ impl Config {
     pub fn from_env() -> Result<Self> {
         dotenv().ok();
         Ok(Self {
-            database_url: env::var("DATABASE_URL")
-                .expect("DATABASE_URL must be set"),
-            bind_addr: env::var("BIND_ADDR")
-                .unwrap_or_else(|_| "0.0.0.0:8080".to_string()),
+            database_url: env::var("DATABASE_URL").expect("DATABASE_URL must be set"),
+            bind_addr: env::var("BIND_ADDR").unwrap_or_else(|_| "0.0.0.0:8080".to_string()),
         })
     }
 }

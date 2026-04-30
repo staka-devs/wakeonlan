@@ -1,10 +1,10 @@
 use async_trait::async_trait;
 use chrono::Utc;
-use sea_orm::{
-    ActiveModelTrait, ActiveValue::Set, DatabaseConnection, EntityTrait, ModelTrait,
-    QueryOrder, TransactionTrait,
-};
 use sea_orm::entity::prelude::*;
+use sea_orm::{
+    ActiveModelTrait, ActiveValue::Set, DatabaseConnection, EntityTrait, ModelTrait, QueryOrder,
+    TransactionTrait,
+};
 
 use crate::{
     application::ports::machine_repository::MachineRepository,
@@ -14,7 +14,6 @@ use crate::{
     },
     infrastructure::db::entities::{check_hosts, machines},
 };
-
 
 pub struct PgMachineRepository {
     db: DatabaseConnection,
@@ -30,10 +29,7 @@ fn to_domain_err(e: impl std::fmt::Display) -> DomainError {
     DomainError::Internal(e.to_string())
 }
 
-fn to_machine(
-    m: machines::Model,
-    ch: Option<check_hosts::Model>,
-) -> Result<Machine, DomainError> {
+fn to_machine(m: machines::Model, ch: Option<check_hosts::Model>) -> Result<Machine, DomainError> {
     Ok(Machine {
         id: m.id,
         name: m.name,
@@ -84,10 +80,7 @@ impl MachineRepository for PgMachineRepository {
             description: Set(m.description),
             ..Default::default()
         };
-        let machine_model = machine_am
-            .insert(&txn)
-            .await
-            .map_err(to_domain_err)?;
+        let machine_model = machine_am.insert(&txn).await.map_err(to_domain_err)?;
 
         let check_host_model = if let Some(host) = m.check_host {
             let ch_am = check_hosts::ActiveModel {

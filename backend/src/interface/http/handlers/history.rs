@@ -10,10 +10,7 @@ use crate::{
         machine_history::{MachineHistoryHandler, MachineHistoryQuery},
     },
     error::AppResult,
-    interface::http::{
-        dto::history::WakeHistoryResponse,
-        state::AppState,
-    },
+    interface::http::{dto::history::WakeHistoryResponse, state::AppState},
 };
 
 #[derive(Deserialize)]
@@ -39,7 +36,9 @@ pub async fn list_history(
             offset: q.offset,
         })
         .await?;
-    Ok(Json(rows.into_iter().map(WakeHistoryResponse::from).collect()))
+    Ok(Json(
+        rows.into_iter().map(WakeHistoryResponse::from).collect(),
+    ))
 }
 
 pub async fn machine_history(
@@ -55,5 +54,7 @@ pub async fn machine_history(
             offset: q.offset,
         })
         .await?;
-    Ok(Json(rows.into_iter().map(WakeHistoryResponse::from).collect()))
+    Ok(Json(
+        rows.into_iter().map(WakeHistoryResponse::from).collect(),
+    ))
 }

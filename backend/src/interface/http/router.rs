@@ -29,7 +29,7 @@ pub fn build_router(state: AppState) -> Router {
                 .put(machines::update_machine)
                 .delete(machines::delete_machine),
         )
-        .route("/api/machines/:id/wake",   post(machines::wake_machine))
+        .route("/api/machines/:id/wake", post(machines::wake_machine))
         .route("/api/machines/:id/status", get(machines::machine_status))
         .route("/api/machines/:id/history", get(history::machine_history))
         .route("/api/history", get(history::list_history))

@@ -1,8 +1,7 @@
 use std::sync::Arc;
 
 use crate::{
-    application::ports::machine_repository::MachineRepository,
-    domain::error::DomainError,
+    application::ports::machine_repository::MachineRepository, domain::error::DomainError,
 };
 
 pub struct DeleteMachineCommand {

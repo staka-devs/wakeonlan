@@ -2,8 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     application::commands::{
-        create_machine::CreateMachineCommand,
-        update_machine::UpdateMachineCommand,
+        create_machine::CreateMachineCommand, update_machine::UpdateMachineCommand,
     },
     domain::machine::{Machine, NullableUpdate},
 };

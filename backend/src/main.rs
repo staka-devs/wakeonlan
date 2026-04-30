@@ -15,9 +15,8 @@ use crate::{
     config::Config,
     infrastructure::{
         db::{
-            connect, run_migrations,
-            pg_history_repository::PgHistoryRepository,
-            pg_machine_repository::PgMachineRepository,
+            connect, pg_history_repository::PgHistoryRepository,
+            pg_machine_repository::PgMachineRepository, run_migrations,
         },
         status::StatusServiceImpl,
         wol::WolServiceImpl,

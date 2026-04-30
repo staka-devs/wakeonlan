@@ -28,10 +28,7 @@ impl UpdateMachineHandler {
         Self { machine_repo }
     }
 
-    pub async fn execute(
-        &self,
-        cmd: UpdateMachineCommand,
-    ) -> Result<Option<Machine>, DomainError> {
+    pub async fn execute(&self, cmd: UpdateMachineCommand) -> Result<Option<Machine>, DomainError> {
         let UpdateMachineCommand {
             id,
             name,
@@ -42,10 +39,7 @@ impl UpdateMachineHandler {
             description,
         } = cmd;
 
-        let mac = mac_address
-            .as_deref()
-            .map(MacAddress::new)
-            .transpose()?;
+        let mac = mac_address.as_deref().map(MacAddress::new).transpose()?;
 
         let check_host = match check_host {
             NullableUpdate::Set(host) => NullableUpdate::Set(CheckHost::new(&host)?),

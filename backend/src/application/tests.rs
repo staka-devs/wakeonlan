@@ -95,7 +95,10 @@ async fn update_machine_converts_values_before_persisting() {
     let state = repo.state.lock().unwrap();
     let (id, update) = state.update_calls.first().unwrap();
     assert_eq!(*id, 7);
-    assert_eq!(update.mac_address.as_ref().unwrap().value(), "AA:BB:CC:DD:EE:FF");
+    assert_eq!(
+        update.mac_address.as_ref().unwrap().value(),
+        "AA:BB:CC:DD:EE:FF"
+    );
     match &update.check_host {
         NullableUpdate::Set(host) => assert_eq!(host.value(), "updated.local"),
         _ => panic!("expected check_host to be set"),
@@ -130,7 +133,10 @@ async fn delete_machine_delegates_to_repository() {
     repo.state.lock().unwrap().delete_result = Ok(true);
     let handler = DeleteMachineHandler::new(repo.clone());
 
-    let deleted = handler.execute(DeleteMachineCommand { id: 3 }).await.unwrap();
+    let deleted = handler
+        .execute(DeleteMachineCommand { id: 3 })
+        .await
+        .unwrap();
 
     assert!(deleted);
     assert_eq!(repo.state.lock().unwrap().delete_calls, vec![3]);
@@ -142,7 +148,11 @@ async fn get_machine_returns_repository_result() {
     repo.state.lock().unwrap().find_by_id_result = Ok(Some(sample_machine(4)));
     let handler = GetMachineHandler::new(repo.clone());
 
-    let machine = handler.execute(GetMachineQuery { id: 4 }).await.unwrap().unwrap();
+    let machine = handler
+        .execute(GetMachineQuery { id: 4 })
+        .await
+        .unwrap()
+        .unwrap();
 
     assert_eq!(machine.id, 4);
     assert_eq!(repo.state.lock().unwrap().find_by_id_calls, vec![4]);
@@ -177,7 +187,10 @@ async fn machine_status_checks_target_host() {
         .unwrap();
 
     assert!(result.online);
-    assert_eq!(status.state.lock().unwrap().calls, vec!["host-2.local".to_string()]);
+    assert_eq!(
+        status.state.lock().unwrap().calls,
+        vec!["host-2.local".to_string()]
+    );
 }
 
 #[tokio::test]
@@ -241,7 +254,8 @@ async fn wake_machine_records_successful_send() {
     let history_repo = Arc::new(MockHistoryRepository::default());
     let wol_svc = Arc::new(MockWolService::default());
     machine_repo.state.lock().unwrap().find_by_id_result = Ok(Some(sample_machine(5)));
-    let handler = WakeMachineHandler::new(machine_repo.clone(), history_repo.clone(), wol_svc.clone());
+    let handler =
+        WakeMachineHandler::new(machine_repo.clone(), history_repo.clone(), wol_svc.clone());
 
     let result = handler
         .execute(WakeMachineCommand { machine_id: 5 })
@@ -258,7 +272,10 @@ async fn wake_machine_records_successful_send() {
             9,
         )]
     );
-    assert_eq!(history_repo.state.lock().unwrap().record_calls, vec![(5, true)]);
+    assert_eq!(
+        history_repo.state.lock().unwrap().record_calls,
+        vec![(5, true)]
+    );
 }
 
 #[tokio::test]
@@ -268,7 +285,8 @@ async fn wake_machine_records_failed_send() {
     let wol_svc = Arc::new(MockWolService::default());
     machine_repo.state.lock().unwrap().find_by_id_result = Ok(Some(sample_machine(6)));
     wol_svc.state.lock().unwrap().result = Err(DomainError::Internal("socket failed".into()));
-    let handler = WakeMachineHandler::new(machine_repo.clone(), history_repo.clone(), wol_svc.clone());
+    let handler =
+        WakeMachineHandler::new(machine_repo.clone(), history_repo.clone(), wol_svc.clone());
 
     let result = handler
         .execute(WakeMachineCommand { machine_id: 6 })
@@ -277,7 +295,10 @@ async fn wake_machine_records_failed_send() {
 
     assert!(!result.success);
     assert!(result.message.contains("socket failed"));
-    assert_eq!(history_repo.state.lock().unwrap().record_calls, vec![(6, false)]);
+    assert_eq!(
+        history_repo.state.lock().unwrap().record_calls,
+        vec![(6, false)]
+    );
 }
 
 #[tokio::test]
@@ -286,7 +307,8 @@ async fn wake_machine_returns_not_found_when_machine_is_missing() {
     let history_repo = Arc::new(MockHistoryRepository::default());
     let wol_svc = Arc::new(MockWolService::default());
     machine_repo.state.lock().unwrap().find_by_id_result = Ok(None);
-    let handler = WakeMachineHandler::new(machine_repo.clone(), history_repo.clone(), wol_svc.clone());
+    let handler =
+        WakeMachineHandler::new(machine_repo.clone(), history_repo.clone(), wol_svc.clone());
 
     let result = handler.execute(WakeMachineCommand { machine_id: 99 }).await;
 

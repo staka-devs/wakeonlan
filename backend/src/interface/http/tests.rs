@@ -58,7 +58,9 @@ async fn get_machine_maps_not_found_to_404() {
     let (state, machine_repo, ..) = build_test_app_state();
     machine_repo.state.lock().unwrap().find_by_id_result = Ok(None);
 
-    let err = machines::get_machine(State(state), Path(99)).await.unwrap_err();
+    let err = machines::get_machine(State(state), Path(99))
+        .await
+        .unwrap_err();
 
     assert_eq!(err.into_response().status(), StatusCode::NOT_FOUND);
 }
@@ -68,7 +70,9 @@ async fn delete_machine_returns_no_content() {
     let (state, machine_repo, ..) = build_test_app_state();
     machine_repo.state.lock().unwrap().delete_result = Ok(true);
 
-    let status = machines::delete_machine(State(state), Path(8)).await.unwrap();
+    let status = machines::delete_machine(State(state), Path(8))
+        .await
+        .unwrap();
 
     assert_eq!(status, StatusCode::NO_CONTENT);
 }
@@ -82,7 +86,9 @@ async fn machine_status_returns_service_payload() {
         method: "icmp".to_string(),
     });
 
-    let Json(body) = machines::machine_status(State(state), Path(3)).await.unwrap();
+    let Json(body) = machines::machine_status(State(state), Path(3))
+        .await
+        .unwrap();
 
     assert!(!body.online);
     assert_eq!(body.method, "icmp");
@@ -131,7 +137,10 @@ async fn list_history_maps_history_rows() {
 
     let Json(body) = history::list_history(
         State(state),
-        Query(history::PaginationQuery { limit: 5, offset: 1 }),
+        Query(history::PaginationQuery {
+            limit: 5,
+            offset: 1,
+        }),
     )
     .await
     .unwrap();
@@ -149,7 +158,10 @@ async fn machine_history_passes_machine_id_and_pagination() {
     let Json(body) = history::machine_history(
         State(state),
         Path(9),
-        Query(history::PaginationQuery { limit: 3, offset: 2 }),
+        Query(history::PaginationQuery {
+            limit: 3,
+            offset: 2,
+        }),
     )
     .await
     .unwrap();
@@ -238,7 +250,10 @@ async fn router_get_history_honors_query_params() {
         .unwrap();
 
     assert_eq!(response.status(), StatusCode::OK);
-    assert_eq!(history_repo.state.lock().unwrap().find_all_calls, vec![(10, 4)]);
+    assert_eq!(
+        history_repo.state.lock().unwrap().find_all_calls,
+        vec![(10, 4)]
+    );
 
     let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
     let json: serde_json::Value = serde_json::from_slice(&body).unwrap();

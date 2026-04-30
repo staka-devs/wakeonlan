@@ -175,7 +175,9 @@ impl HistoryRepository for MockHistoryRepository {
         offset: i64,
     ) -> Result<Vec<WakeHistoryView>, DomainError> {
         let mut state = self.state.lock().unwrap();
-        state.find_by_machine_calls.push((machine_id, limit, offset));
+        state
+            .find_by_machine_calls
+            .push((machine_id, limit, offset));
         state.find_by_machine_result.clone()
     }
 

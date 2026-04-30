@@ -2,8 +2,7 @@ use std::sync::Arc;
 
 use crate::{
     application::ports::history_repository::HistoryRepository,
-    application::read_models::WakeHistoryView,
-    domain::error::DomainError,
+    application::read_models::WakeHistoryView, domain::error::DomainError,
 };
 
 pub struct MachineHistoryQuery {
@@ -22,7 +21,10 @@ impl MachineHistoryHandler {
         Self { history_repo }
     }
 
-    pub async fn execute(&self, q: MachineHistoryQuery) -> Result<Vec<WakeHistoryView>, DomainError> {
+    pub async fn execute(
+        &self,
+        q: MachineHistoryQuery,
+    ) -> Result<Vec<WakeHistoryView>, DomainError> {
         self.history_repo
             .find_by_machine(q.machine_id, q.limit, q.offset)
             .await

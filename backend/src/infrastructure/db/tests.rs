@@ -11,15 +11,12 @@ use sqlx::{Executor, PgPool};
 
 use crate::{
     application::ports::{
-        history_repository::HistoryRepository,
-        machine_repository::MachineRepository,
+        history_repository::HistoryRepository, machine_repository::MachineRepository,
     },
     domain::machine::{CheckHost, MacAddress, MachineUpdate, NewMachine, NullableUpdate},
     infrastructure::db::{
-        connect,
-        pg_history_repository::PgHistoryRepository,
-        pg_machine_repository::PgMachineRepository,
-        run_migrations,
+        connect, pg_history_repository::PgHistoryRepository,
+        pg_machine_repository::PgMachineRepository, run_migrations,
     },
 };
 
@@ -66,8 +63,9 @@ impl TestDatabase {
         if let Err(err) = run_migrations(&db).await {
             drop(db);
             drop_database(&admin_url, &db_name).await;
-            return Err(err)
-                .with_context(|| format!("failed to run migrations for temporary database: {db_name}"));
+            return Err(err).with_context(|| {
+                format!("failed to run migrations for temporary database: {db_name}")
+            });
         }
 
         Ok(Self {
@@ -125,7 +123,9 @@ fn replace_db_name(url: &str, db_name: &str) -> String {
         Some((base, query)) => (base, Some(query)),
         None => (url, None),
     };
-    let slash = base.rfind('/').expect("database url must contain database name");
+    let slash = base
+        .rfind('/')
+        .expect("database url must contain database name");
     let replaced = format!("{}/{}", &base[..slash], db_name);
     match query {
         Some(query) => format!("{}?{}", replaced, query),
@@ -214,7 +214,10 @@ async fn history_repository_record_and_query_returns_machine_name() {
         history_repo.record(machine.id, true).await.unwrap();
         history_repo.record(machine.id, false).await.unwrap();
 
-        let machine_rows = history_repo.find_by_machine(machine.id, 10, 0).await.unwrap();
+        let machine_rows = history_repo
+            .find_by_machine(machine.id, 10, 0)
+            .await
+            .unwrap();
         let all_rows = history_repo.find_all(10, 0).await.unwrap();
 
         assert_eq!(machine_rows.len(), 2);

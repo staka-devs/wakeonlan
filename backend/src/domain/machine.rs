@@ -15,9 +15,8 @@ impl MacAddress {
             )));
         }
         for part in &parts {
-            u8::from_str_radix(part, 16).map_err(|_| {
-                DomainError::InvalidInput(format!("Invalid MAC octet: {part}"))
-            })?;
+            u8::from_str_radix(part, 16)
+                .map_err(|_| DomainError::InvalidInput(format!("Invalid MAC octet: {part}")))?;
         }
         Ok(Self(upper))
     }

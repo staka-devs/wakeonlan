@@ -2,10 +2,7 @@ use async_trait::async_trait;
 use socket2::{Domain, Socket, Type};
 use std::net::{SocketAddr, UdpSocket};
 
-use crate::{
-    application::ports::wol_service::WolService,
-    domain::error::DomainError,
-};
+use crate::{application::ports::wol_service::WolService, domain::error::DomainError};
 
 fn parse_mac(mac: &str) -> Result<[u8; 6], DomainError> {
     let parts: Vec<&str> = mac.split(':').collect();
@@ -16,9 +13,8 @@ fn parse_mac(mac: &str) -> Result<[u8; 6], DomainError> {
     }
     let mut bytes = [0u8; 6];
     for (i, part) in parts.iter().enumerate() {
-        bytes[i] = u8::from_str_radix(part, 16).map_err(|_| {
-            DomainError::InvalidInput(format!("Invalid MAC octet: {part}"))
-        })?;
+        bytes[i] = u8::from_str_radix(part, 16)
+            .map_err(|_| DomainError::InvalidInput(format!("Invalid MAC octet: {part}")))?;
     }
     Ok(bytes)
 }
@@ -56,13 +52,11 @@ impl WolService for WolServiceImpl {
                 .bind(&bind.into())
                 .map_err(|e| DomainError::Internal(e.to_string()))?;
 
-            let target: SocketAddr = format!("{broadcast_addr}:{port}")
-                .parse()
-                .map_err(|_| {
-                    DomainError::InvalidInput(format!(
-                        "Invalid broadcast target: {broadcast_addr}:{port}"
-                    ))
-                })?;
+            let target: SocketAddr = format!("{broadcast_addr}:{port}").parse().map_err(|_| {
+                DomainError::InvalidInput(format!(
+                    "Invalid broadcast target: {broadcast_addr}:{port}"
+                ))
+            })?;
 
             let udp: UdpSocket = socket.into();
             udp.send_to(&pkt, target)
