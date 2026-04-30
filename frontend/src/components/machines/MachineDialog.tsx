@@ -29,21 +29,21 @@ export function MachineDialog({ open, onOpenChange, machine, onSaved }: Props) {
 	const [form, setForm] = useState(() =>
 		machine
 			? {
-					name: machine.name,
-					mac_address: machine.mac_address,
-					broadcast_address: machine.broadcast_address,
-					wol_port: machine.wol_port,
-					check_host: machine.check_host ?? '',
-					description: machine.description ?? '',
-			  }
+				name: machine.name,
+				mac_address: machine.mac_address,
+				broadcast_address: machine.broadcast_address,
+				wol_port: machine.wol_port,
+				check_host: machine.check_host ?? '',
+				description: machine.description ?? '',
+			}
 			: {
-					name: '',
-					mac_address: '',
-					broadcast_address: '255.255.255.255',
-					wol_port: 9,
-					check_host: '',
-					description: '',
-			  },
+				name: '',
+				mac_address: '',
+				broadcast_address: '255.255.255.255',
+				wol_port: 9,
+				check_host: '',
+				description: '',
+			},
 	)
 
 	const createMutation = useMutation({
