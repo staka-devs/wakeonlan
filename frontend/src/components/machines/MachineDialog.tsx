@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
@@ -26,36 +26,25 @@ interface Props {
 export function MachineDialog({ open, onOpenChange, machine, onSaved }: Props) {
 	const { t } = useTranslation()
 	const isEdit = !!machine
-	const [form, setForm] = useState({
-		name: '',
-		mac_address: '',
-		broadcast_address: '255.255.255.255',
-		wol_port: 9,
-		check_host: '',
-		description: '',
-	})
-
-	useEffect(() => {
-		if (machine) {
-			setForm({
-				name: machine.name,
-				mac_address: machine.mac_address,
-				broadcast_address: machine.broadcast_address,
-				wol_port: machine.wol_port,
-				check_host: machine.check_host ?? '',
-				description: machine.description ?? '',
-			})
-		} else {
-			setForm({
-				name: '',
-				mac_address: '',
-				broadcast_address: '255.255.255.255',
-				wol_port: 9,
-				check_host: '',
-				description: '',
-			})
-		}
-	}, [machine, open])
+	const [form, setForm] = useState(() =>
+		machine
+			? {
+					name: machine.name,
+					mac_address: machine.mac_address,
+					broadcast_address: machine.broadcast_address,
+					wol_port: machine.wol_port,
+					check_host: machine.check_host ?? '',
+					description: machine.description ?? '',
+			  }
+			: {
+					name: '',
+					mac_address: '',
+					broadcast_address: '255.255.255.255',
+					wol_port: 9,
+					check_host: '',
+					description: '',
+			  },
+	)
 
 	const createMutation = useMutation({
 		mutationFn: machinesApi.create,

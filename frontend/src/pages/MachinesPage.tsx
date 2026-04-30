@@ -55,26 +55,23 @@ export function MachinesPage() {
 		deleteMutation.mutate(machine.id)
 	}
 
-	const [view, setView] = useState<'table' | 'card'>('table')
-
-	useEffect(() => {
+	const [view, setView] = useState<'table' | 'card'>(() => {
 		try {
 			const saved = localStorage.getItem('machinesView')
 			if (saved === 'card' || saved === 'table') {
-				setView(saved as 'card' | 'table')
-				return
+				return saved as 'card' | 'table'
 			}
-		} catch (e) {
+		} catch {
 			// ignore
 		}
 		// default: mobile prefers cards
-		if (window.innerWidth < 640) setView('card')
-	}, [])
+		return window.innerWidth < 640 ? 'card' : 'table'
+	})
 
 	useEffect(() => {
 		try {
 			localStorage.setItem('machinesView', view)
-		} catch (e) {
+		} catch {
 			// ignore
 		}
 	}, [view])
@@ -173,6 +170,7 @@ export function MachinesPage() {
 			)}
 
 			<MachineDialog
+				key={`${editing?.id ?? 'new'}-${String(dialogOpen)}`}
 				open={dialogOpen}
 				onOpenChange={setDialogOpen}
 				machine={editing}
