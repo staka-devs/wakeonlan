@@ -18,6 +18,11 @@ on:
 env:
   CARGO_TERM_COLOR: always
   DATABASE_URL: postgres://wakeonlan:wakeonlan@localhost:5432/wakeonlan
+  
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 
 jobs:
   test:

@@ -15,6 +15,10 @@ on:
       - "frontend/**"
       - ".github/workflows/frontend.yml"
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     name: Lint, Test & Build
