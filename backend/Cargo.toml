@@ -38,7 +38,7 @@ chrono = { version = "0.4", features = ["serde"] }
 dotenvy = "0.15"
 
 # WoL / Status check
-socket2 = { version = "0.5", features = ["all"] }
+socket2 = { version = "0.6", features = ["all"] }
 
 [profile.release]
 opt-level = 3
