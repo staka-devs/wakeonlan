@@ -83,13 +83,20 @@ impl TestDatabase {
 }
 
 async fn drop_database(admin_url: &str, db_name: &str) {
-    let Ok(admin_pool) = PgPool::connect(admin_url).await else {
-        return;
+    let admin_pool = match PgPool::connect(admin_url).await {
+        Ok(p) => p,
+        Err(e) => {
+            eprintln!("drop_database: admin connect failed: {e}");
+            return;
+        }
     };
 
-    let _ = admin_pool
+    if let Err(e) = admin_pool
         .execute(drop_database_sql(db_name).as_str())
-        .await;
+        .await
+    {
+        eprintln!("drop_database: failed to drop {db_name}: {e}");
+    }
 }
 
 fn create_database_sql(db_name: &str) -> String {

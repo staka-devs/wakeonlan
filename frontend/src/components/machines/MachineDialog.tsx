@@ -53,7 +53,10 @@ export function MachineDialog({ open, onOpenChange, machine, onSaved }: Props) {
 			onSaved()
 			onOpenChange(false)
 		},
-		onError: () => toast.error(t('dialog.addError')),
+		onError: (err) => {
+			console.error('create mutation error:', err)
+			toast.error(t('dialog.addError'))
+		},
 	})
 
 	const updateMutation = useMutation({
@@ -64,7 +67,10 @@ export function MachineDialog({ open, onOpenChange, machine, onSaved }: Props) {
 			onSaved()
 			onOpenChange(false)
 		},
-		onError: () => toast.error(t('dialog.updateError')),
+		onError: (err) => {
+			console.error('update mutation error:', err)
+			toast.error(t('dialog.updateError'))
+		},
 	})
 
 	const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {

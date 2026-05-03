@@ -38,7 +38,10 @@ export function MachinesPage() {
 			}
 			qc.invalidateQueries({ queryKey: ['history'] })
 		},
-		onError: () => toast.error(t('machines.wakeError')),
+		onError: (err) => {
+			console.error('wake mutation error:', err)
+			toast.error(t('machines.wakeError'))
+		},
 	})
 
 	const deleteMutation = useMutation({
@@ -47,7 +50,10 @@ export function MachinesPage() {
 			toast.success(t('machines.deleteSuccess'))
 			qc.invalidateQueries({ queryKey: ['machines'] })
 		},
-		onError: () => toast.error(t('machines.deleteError')),
+		onError: (err) => {
+			console.error('delete mutation error:', err)
+			toast.error(t('machines.deleteError'))
+		},
 	})
 
 	const handleDelete = (machine: Machine) => {
@@ -61,18 +67,17 @@ export function MachinesPage() {
 			if (saved === 'card' || saved === 'table') {
 				return saved as 'card' | 'table'
 			}
-		} catch {
-			// ignore
+		} catch (e) {
+			console.warn('localStorage read failed:', e)
 		}
-		// default: mobile prefers cards
 		return window.innerWidth < 640 ? 'card' : 'table'
 	})
 
 	useEffect(() => {
 		try {
 			localStorage.setItem('machinesView', view)
-		} catch {
-			// ignore
+		} catch (e) {
+			console.warn('localStorage write failed:', e)
 		}
 	}, [view])
 
