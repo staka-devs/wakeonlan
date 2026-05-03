@@ -47,7 +47,9 @@ impl WolService for WolServiceImpl {
                 .set_broadcast(true)
                 .map_err(|e| DomainError::Internal(e.to_string()))?;
 
-            let bind: SocketAddr = "0.0.0.0:0".parse().expect("hardcoded bind addr is always valid");
+            let bind: SocketAddr = "0.0.0.0:0"
+                .parse()
+                .expect("hardcoded bind addr is always valid");
             socket
                 .bind(&bind.into())
                 .map_err(|e| DomainError::Internal(e.to_string()))?;
