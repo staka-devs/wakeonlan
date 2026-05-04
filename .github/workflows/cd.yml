@@ -4,14 +4,10 @@ on:
   push:
     branches:
       - main
-  workflow_run:
-    workflows:
-      - "Backend CI"
-      - "Frontend CI"
+  release:
     types:
-      - completed
-    branches:
-      - main
+      - published
+  workflow_dispatch:
 
 env:
   REGISTRY: ghcr.io
@@ -26,7 +22,6 @@ jobs:
   build-push:
     name: Build & Push
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'push' || github.event.workflow_run.conclusion == 'success' }}
     permissions:
       contents: read
       packages: write
@@ -52,6 +47,7 @@ jobs:
           tags: |
             type=sha,prefix=sha-,format=short
             type=raw,value=latest
+            type=semver,pattern={{version}}
 
       - name: Build & push backend
         uses: docker/build-push-action@v7
@@ -71,6 +67,7 @@ jobs:
           tags: |
             type=sha,prefix=sha-,format=short
             type=raw,value=latest
+            type=semver,pattern={{version}}
 
       - name: Build & push frontend
         uses: docker/build-push-action@v7

@@ -1,5 +1,9 @@
 # wakeonlan
 
+[![Backend CI](https://github.com/staka-devs/wakeonlan/actions/workflows/backend.yml/badge.svg)](https://github.com/staka-devs/wakeonlan/actions/workflows/backend.yml)
+[![Frontend CI](https://github.com/staka-devs/wakeonlan/actions/workflows/frontend.yml/badge.svg)](https://github.com/staka-devs/wakeonlan/actions/workflows/frontend.yml)
+[![CD](https://github.com/staka-devs/wakeonlan/actions/workflows/cd.yml/badge.svg)](https://github.com/staka-devs/wakeonlan/actions/workflows/cd.yml)
+
 A web-based Wake-on-LAN manager. Wake up machines on your LAN from a browser. The project is split into a Rust backend and a React frontend.
 
 > 日本語版は [README_ja-JP.md](README_ja-JP.md) を参照してください。

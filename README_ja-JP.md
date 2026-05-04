@@ -1,5 +1,9 @@
 # wakeonlan
 
+[![Backend CI](https://github.com/staka-devs/wakeonlan/actions/workflows/backend.yml/badge.svg)](https://github.com/staka-devs/wakeonlan/actions/workflows/backend.yml)
+[![Frontend CI](https://github.com/staka-devs/wakeonlan/actions/workflows/frontend.yml/badge.svg)](https://github.com/staka-devs/wakeonlan/actions/workflows/frontend.yml)
+[![CD](https://github.com/staka-devs/wakeonlan/actions/workflows/cd.yml/badge.svg)](https://github.com/staka-devs/wakeonlan/actions/workflows/cd.yml)
+
 ブラウザから LAN 内のマシンに Wake-on-LAN パケットを送信して起動できる Web 管理ツールです。Rust バックエンドと React フロントエンドで構成されています。
 
 > English version: [README.md](README.md)
