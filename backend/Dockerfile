@@ -14,7 +14,8 @@ RUN cargo build --release --locked 2>/dev/null; rm -f target/release/deps/wakeon
 
 # アプリ本体をビルド
 COPY src ./src
-RUN cargo build --release --locked
+# 仮の main.rs より新しくしないと再ビルドされない
+RUN touch src/main.rs && cargo build --release --locked
 
 # ─── Stage 2: Runtime ────────────────────────────────────────────────────────
 FROM debian:bookworm-slim AS runtime
