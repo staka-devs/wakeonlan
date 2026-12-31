@@ -7,7 +7,7 @@ use std::{
 
 use anyhow::{Context, Result};
 use sea_orm::DatabaseConnection;
-use sqlx::{Executor, PgPool};
+use sqlx::{AssertSqlSafe, Executor, PgPool};
 
 use crate::{
     application::ports::{
@@ -46,7 +46,7 @@ impl TestDatabase {
             .await
             .with_context(|| format!("failed to connect admin database: {admin_url}"))?;
         admin_pool
-            .execute(create_database_sql(&db_name).as_str())
+            .execute(AssertSqlSafe(create_database_sql(&db_name)))
             .await
             .with_context(|| format!("failed to create temporary database: {db_name}"))?;
 
@@ -92,7 +92,7 @@ async fn drop_database(admin_url: &str, db_name: &str) {
     };
 
     if let Err(e) = admin_pool
-        .execute(drop_database_sql(db_name).as_str())
+        .execute(AssertSqlSafe(drop_database_sql(db_name)))
         .await
     {
         eprintln!("drop_database: failed to drop {db_name}: {e}");
